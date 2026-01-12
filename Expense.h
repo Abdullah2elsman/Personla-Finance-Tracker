@@ -4,9 +4,8 @@
 class Expense
 {
 
-    User *user;
     double amount;
-    string source;
+    string category;
     string date;
     FileHandler *file;
 
@@ -21,13 +20,13 @@ public:
         }
     }
 
-    int addExpense(double amount, string source, string date)
+    int addExpense(double amount, string category, string date)
     {
-        string record = to_string(amount) + "," + source + "," + date;
+        string record = to_string(amount) + "," + category + "," + date;
         return file->writeToFile(record, 1);
     }
 
-    int updateExpense(int index, double newAmount, string newSource, string newDate)
+    int updateExpense(int index, double newAmount, string newCategory, string newDate)
     {
         vector<string> records;
         if (!file->readFromFile(records))
@@ -38,7 +37,7 @@ public:
         if (index < 0 || index >= records.size())
             return 0; // Record is not found
 
-        records[index] = to_string(newAmount) + "," + newSource + "," + newDate;
+        records[index] = to_string(newAmount) + "," + newCategory + "," + newDate;
 
         file->createFile(); // To delete the content of file
         for (int i = 0; i < records.size(); i++)
@@ -79,6 +78,30 @@ public:
 
         return 1; // Success View
     }
+
+    double totalSpentByCategory(string category) {
+    vector<string> records;
+    double total = 0;
+
+    if (!file->readFromFile(records)) {
+        return 0; // Reading failed
+    }
+
+    for (int i = 0; i < records.size(); i++) {
+        int amountPos = (int)records[i].find(',');
+        int catPos = (int)records[i].find(',', amountPos + 1);
+
+        if (amountPos != -1 && catPos != -1) {
+            string cat = records[i].substr(amountPos + 1, catPos - amountPos - 1);
+            
+            if (cat == category) {
+                string amountStr = records[i].substr(0, amountPos);
+                total += stod(amountStr);
+            }
+        }
+    }
+    return total;
+}
 
     ~Expense()
     {

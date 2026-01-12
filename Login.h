@@ -1,4 +1,6 @@
-#include "FileHandle.h"
+// This class exists for scalability purpose.
+
+#include "FileHandler.h"
 #include "User.h"
 class Login
 {

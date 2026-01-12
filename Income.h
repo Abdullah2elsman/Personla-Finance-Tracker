@@ -4,7 +4,6 @@
 class Income
 {
 
-    User *user;
     double amount;
     string source;
     string date;

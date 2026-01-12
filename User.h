@@ -1,3 +1,5 @@
+// This class exists for scalability purpose.
+
 #include <string>
 using namespace std;
 class User

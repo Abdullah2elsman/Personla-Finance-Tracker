@@ -1,0 +1,3 @@
+ensure if you really want to make new object in the Income expense budget classes
+check in the view Budget function in if condition is necessary or not
+revision on the limitOfCategory and edit on it (stop it when you understand it and make the notification class)
