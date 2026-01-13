@@ -5,6 +5,35 @@ class Budget
 private:
     FileHandler *file;
 
+    vector<string> records;
+
+private:
+    int searchOnCategory(string category)
+    {
+        for (int i = 0; i < records.size(); i++)
+        {
+            string record = records[i];
+            int firstComma = record.find(',');
+            string recordCategory = record.substr(0, firstComma);
+
+            if (recordCategory == category)
+            {
+                return i;
+            }
+        }
+        return -1; // Category not found
+    }
+
+    int saveAll()
+    {
+        file->createFile(); // To delete the content of file
+        for (string record : records)
+        {
+            file->writeToFile(record, 1);
+        }
+        return 1;
+    }
+
 public:
     Budget()
     {
@@ -13,83 +42,52 @@ public:
         {
             file->createFile();
         }
+        file->readFromFile(records);
+    }
+    ~Budget()
+    {
+        delete file;
     }
 
     int setBudget(string category, double limit)
     {
-        vector<string> records;
-        file->readFromFile(records);
+        if (limit < 0 || limit > 100000)
+        {
+            return -1; // Invalid Limit
+        }
 
-        int index = findCategoryIndex(category, records);
+        int index = searchOnCategory(category);
 
         if (index != -1)
         {
-
             records[index] = category + "," + to_string(limit);
-
-            file->createFile();
-            for (int i = 0; i < records.size(); i++)
-            {
-                file->writeToFile(records[i], 1);
-            }
-            return 2; // Updated
+            return saveAll();
         }
         else
         {
             string record = category + "," + to_string(limit);
-            return file->writeToFile(record, 1); // Added
-        }
-    }
-
-    double getLimitForCategory(string category)
-    {
-        vector<string> records;
-        if (!file->readFromFile(records))
-        {
-            return -1; // Reading is fail
-        }
-
-        int index = findCategoryIndex(category, records);
-        if (index != -1)
-        {
-            int pos = (int)records[index].find(',');
-            string price = records[index].substr(pos + 1);
-            if (!price.empty())
-            {
-                return stod(price);
-            }
-        }
-        return 0; // Category not found
-    }
-
-    int viewBudgets(vector<string> &records)
-    {
-        if (!file->readFromFile(records))
-        {
-            return 0;
+            records.push_back(record);
+            return file->writeToFile(record, 1);
         }
         return 1;
     }
 
-private:
-    int findCategoryIndex(string category, const vector<string> &records)
+    int viewBudgets(vector<string> &records)
     {
-        for (int i = 0; i < records.size(); i++)
-        {
-            int pos = (int)records[i].find(',');
-            if (pos != -1)
-            {
-                if (records[i].substr(0, pos) == category)
-                {
-                    return i; // Found
-                }
-            }
-        }
-        return -1; // Not found
+        records = this->records;
+        return 1;
     }
 
-    ~Budget()
+    int getLimitForCategory(string category)
     {
-        delete file;
+        int index = searchOnCategory(category);
+        if (index == -1)
+        {
+            return 0; // Category not found
+        }
+        string record = records[index];
+        int firstComma = record.find(',');
+        double limit = stod(record.substr(firstComma + 1));
+        return limit;
     }
 };

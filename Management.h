@@ -1,5 +1,12 @@
-// This class is exists for inheritance purpose.
+#include "FileHandler.h"
+class Management
+{
+private:
+    FileHandler *file;
 
-class Management {
-
+public:
+    Management()
+    {
+        // file = new FileHandler();
+    }
 };

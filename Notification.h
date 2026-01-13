@@ -1,4 +1,4 @@
-class Notifications {
+class Notification {
 public:
 
     int getBudgetAlertLevel(double currentSpent, double limit, double warningThreshold = 0.8) {

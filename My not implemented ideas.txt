@@ -1,0 +1,25 @@
+1- in Income and expense i was want to make sources and category in separated files to make the search on the files make in O(n) not O(n^2)
+   But this edit will my code more complex and i found this is not important because the maximum number of record is 1000
+
+2- make some stability in search on sources and categories because if user change on the file direct the program will be crashed
+
+3- make extra validation in sources and category
+
+4- make some validation on the date in expense and Income
+
+5- Inheritance principle in expense and income class
+
+6- are you sure you want to loadRecords after update and delete
+
+7- I'm not sure what is the expected behavior if the application couldn't read the files
+
+8- Are you really need the the private properties in Income, expense, and Budget class 
+   Or you want to change the class to make it Management class 
+   And make (Income, Expense, Budget) classes to have an id, name, price or limit
+
+   I think the second choice will be great or i don't i think it's already better than this 
+
+9- I want to read the files just one time and make changes as i like and before exit from the program save it all or make option to save it
+   This will be improve performance because the update not happened immediately
+
+10 - Why should to load the records several time when can i deal with the records vector in classes and any change will be effect on the records before the file (Done)

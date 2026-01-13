@@ -1,3 +1,6 @@
+#ifndef FILEHANDLER_H
+#define FILEHANDLER_H
+
 #include <iostream>
 #include <string>
 #include <fstream>
@@ -52,7 +55,6 @@ public:
         return 1;
     }
 
-
     int fileExists()
     {
         ifstream file(fileName);
@@ -65,3 +67,5 @@ public:
         file.close();
     }
 };
+
+#endif

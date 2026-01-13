@@ -1,5 +1,8 @@
 // This class exists for scalability purpose.
 
+#ifndef USER_H
+#define USER_H
+
 #include <string>
 using namespace std;
 class User
@@ -53,17 +56,17 @@ private:
     {
         if (name.empty())
         {
-            return 0; // Empty 
+            return 0; // Empty
         }
 
         if (name.length() < 3)
         {
-            return -1; // Short 
+            return -1; // Short
         }
 
         if (name.length() > 20)
         {
-            return -2; // Long 
+            return -2; // Long
         }
         return 1;
     }
@@ -90,3 +93,5 @@ private:
         // my own password functionality after doing File Handling Operations;
     }
 };
+
+#endif
