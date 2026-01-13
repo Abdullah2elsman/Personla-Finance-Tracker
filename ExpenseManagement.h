@@ -1,40 +1,65 @@
 #include "FileHandler.h"
 #include <string>
 #include <vector>
+#include "Expense.h"
+#include "Status.h"
 
 class ExpenseManagement
 {
 private:
     FileHandler *file;
-
-    vector<string> records;
+    vector<Expense *> records;
 
 private:
-    int searchOnCategory(string category)
+    int loadRecords()
+    {
+        vector<string> lines;
+        int status = file->readLinesFile(lines);
+
+        if (status != SUCCESS)
+            return status;
+
+        for (string &line : lines)
+        {
+            stringstream ss(line);
+
+            string amountStr, category, date;
+
+            getline(ss, amountStr, ',');
+            getline(ss, category, ',');
+            getline(ss, date);
+
+            double amount = stod(amountStr);
+
+            Expense *expense = new Expense(amount, category, date);
+
+            records.push_back(expense);
+        }
+        return SUCCESS;
+    }
+    int searchOnCategoryWithDate(string category, string date)
     {
         for (int i = 0; i < records.size(); i++)
         {
-            string record = records[i];
-            int firstComma = record.find(',');
-            int lastComma = record.rfind(',');
-            string recordCategory = record.substr(firstComma + 1, lastComma - firstComma - 1);
-
-            if (recordCategory == category)
+            if (records[i]->getCategory() == category && records[i]->getDate() == date)
             {
                 return i;
             }
         }
-        return -1; // Category not found
+        return NOT_FOUND;
     }
 
     int saveAll()
     {
         file->createFile(); // To delete the content of file
-        for (string record : records)
+        for (Expense *expense : records)
         {
+            string record = to_string(expense->getAmount()) + "," +
+                            expense->getCategory() + "," +
+                            expense->getDate();
             file->writeToFile(record, 1);
         }
-        return 1;
+        return SUCCESS;
     }
 
 public:
@@ -45,81 +70,80 @@ public:
         {
             file->createFile();
         }
-        file->readFromFile(records);
+        loadRecords();
     }
 
     ~ExpenseManagement()
     {
+        for (Expense *e : records)
+        {
+            delete e;
+        }
         delete file;
     }
 
     int addExpense(double amount, string category, string date)
     {
-        if (amount < 0 || amount > 100000)
+        if (searchOnCategoryWithDate(category, date) != NOT_FOUND)
         {
-            return -1; // Invalid Amount
+            return Exists;
         }
-
-        // int index = searchOnCategory(category);
-        // if (index != -1)
-        // {
-        //     return -2; // Category is not exists
-        // }
+        Expense *expense = new Expense();
+        int status = expense->create(amount, category, date);
+        if (status != SUCCESS)
+        {
+            delete expense;
+            return status;
+        }
         string record = to_string(amount) + "," + category + "," + date;
-        records.push_back(record);
+        records.push_back(expense);
         return file->writeToFile(record, 1);
     }
 
-    int updateExpense(string oldCategory, double newAmount, string newCategory, string newDate)
+    int updateExpense(string oldCategory, string date, double newAmount, string newCategory)
     {
-        if (newAmount < 10 || newAmount > 100000)
+        int index = searchOnCategoryWithDate(oldCategory, date);
+        if (index == NOT_FOUND)
         {
-            return -1; // Invalid Amount
-        }
-        int index = searchOnCategory(oldCategory);
-        if (index == -1)
-        {
-            return 0; // Record is not found
+            return NOT_FOUND;
         }
 
-        records[index] = to_string(newAmount) + "," + newCategory + "," + newDate;
+        Expense *expense = records[index];
+        int status = expense->create(newAmount, newCategory, date);
+        if (status != SUCCESS)
+        {
+            return status;
+        }
         return saveAll();
     }
 
-    int deleteExpense(string category)
+    int deleteExpense(string category, string date)
     {
-        int index = searchOnCategory(category);
-        if (index == -1)
+        int index = searchOnCategoryWithDate(category, date);
+        if (index == NOT_FOUND)
         {
-            return 0; // Record is not found
+            return NOT_FOUND;
         }
-
+        delete records[index];
         records.erase(records.begin() + index);
         return saveAll();
     }
 
-    int viewExpenses(vector<string> &records)
+    int viewExpenses(vector<Expense *> &records)
     {
         records = this->records;
-        return 1;
+        return SUCCESS;
     }
 
     double getTotalSpentByCategory(string category)
     {
         double total = 0;
 
-        for (int i = 0; i < records.size(); i++)
+        for (Expense *expense : records)
         {
-            string record = records[i];
-
-            int firstComma = record.find(',');
-            int lastComma = record.rfind(',');
-            string recordCategory = record.substr(firstComma + 1, lastComma - firstComma - 1);
-
-            if (recordCategory == category)
+            if (expense->getCategory() == category)
             {
-                double amount = stod(record.substr(0, firstComma));
-                total += amount;
+                total += expense->getAmount();
             }
         }
 

@@ -1,27 +1,19 @@
 #include "User.h"
 #include "FileHandler.h"
+#include "Status.h"
+#include "Income.h"
 #include <string>
 class IncomeManagement
 {
 private:
-    double amount;
-    string source;
-    string date;
     FileHandler *file;
-    vector<string> records;
+    vector<Income> records;
 
 private:
-    int setAmount(double amount)
+    int loadRecord()
     {
-        if (amount >= 10 && amount <= 5000000)
-        {
-            this->amount = amount;
-            return 1;
-        }
-
-        return 0;
+        file->readFromFile(records);
     }
-
     int searchOnSource(string source)
     {
         for (int i = 0; i < records.size(); i++)
@@ -67,14 +59,11 @@ public:
 
     int addIncome(double amount, string source, string date)
     {
-        if (!setAmount(amount))
+        if (amount < 10 && amount > 500000)
         {
-            return -1; // Invalid Amount
+            return -1; // Invalid amount
         }
-        if (searchOnSource(source) != -1)
-        {
-            return -2; // Source is already exist
-        }
+
         string record = to_string(amount) + "," + source + "," + date;
         records.push_back(record);
         return file->writeToFile(record, 1);
@@ -82,6 +71,11 @@ public:
 
     int updateIncome(string oldSource, double newAmount, string newSource, string newDate)
     {
+        if (newAmount < 10 || newAmount > 500000)
+        {
+            return -1; // Invalid Amount
+        }
+
         int index = searchOnSource(oldSource);
         if (index == -1)
         {

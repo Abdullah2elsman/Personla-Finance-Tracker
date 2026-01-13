@@ -5,6 +5,7 @@
 #include <string>
 #include <fstream>
 #include <vector>
+#include <Status.h>
 
 using namespace std;
 class FileHandler
@@ -35,24 +36,24 @@ public:
         {
             file << text << endl;
             file.close();
-            return 1;
+            return SUCCESS;
         }
-        return 0;
+        return NOT_FOUND;
     }
 
-    int readFromFile(vector<string> &file)
+    int readLinesFile(vector<string> &lines)
     {
         if (!fileExists())
-            return 0;
+            return NOT_FOUND;
 
         ifstream output(fileName);
         string line;
         while (getline(output, line))
         {
-            file.push_back(line);
+            lines.push_back(line);
         }
         output.close();
-        return 1;
+        return SUCCESS;
     }
 
     int fileExists()
