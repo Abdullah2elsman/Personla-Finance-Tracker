@@ -42,7 +42,7 @@ public:
         {
             file->createFile();
         }
-        file->readFromFile(records);
+        file->readLinesFile(records);
     }
     ~Budget()
     {

@@ -1,3 +1,6 @@
+#ifndef EXPENSE_H
+#define EXPENSE_H
+
 #include "Finance.h"
 class Expense : public Finance
 {
@@ -9,15 +12,20 @@ public:
         status = create(amount, category, date);
     }
 
-   string getCategory(){
+    string getCategory()
+    {
         return type;
     }
 
-    double getAmount(){
+    double getAmount()
+    {
         return amount;
     }
 
-    string getDate(){
+    string getDate()
+    {
         return date;
     }
 };
+
+#endif

@@ -1,23 +1,36 @@
+#ifndef INCOME_H
+#define INCOME_H
+
 #include "Finance.h"
-class Income : private Finance
+class Income : public Finance
 {
 public:
     Income() {}
 
     Income(double amount, string source, string date)
     {
-        status = create(amount, source, date);
+        create(amount, source, date);
     }
 
-    string getSource(){
+    string getSource()
+    {
         return type;
     }
 
-    double getAmount(){
+    double getAmount()
+    {
         return amount;
     }
 
-    string getDate(){
+    string getDate()
+    {
         return date;
     }
+
+    string test()
+    {
+        return "test";
+    }
 };
+
+#endif

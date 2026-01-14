@@ -1,3 +1,5 @@
+#ifndef FINANCE_H
+#define FINANCE_H
 #include <string>
 #include <regex>
 #include "Status.h"
@@ -46,7 +48,7 @@ public:
     // ===== Amount =====
     int setAmount(double amount)
     {
-        if (amount >= 10 && amount < 100000)
+        if (amount < 10 || amount > 100000)
         {
             return INVALID_AMOUNT;
         }
@@ -87,4 +89,10 @@ public:
     {
         return date;
     }
+
+    virtual string toString(){
+        cout << amount << "\t" << type << "\t" << date;
+    }
 };
+
+#endif
