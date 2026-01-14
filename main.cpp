@@ -20,87 +20,114 @@ void showWelcomeMessage()
          << endl;
 }
 
+void printStatusMessage(int status, string action)
+{
+    switch (status)
+    {
+    case SUCCESS:
+        cout << "Success: " << action << " completed successfully." << endl;
+        break;
+    case INVALID_DATE:
+        cout << "Error: Invalid Date format! Use YYYY-MM-DD." << endl;
+        break;
+    case INVALID_AMOUNT:
+        cout << "Error: Amount must be between 10 and 5,000,000." << endl;
+        break;
+    case INVALID_TYPE:
+        cout << "Error: Name/Source cannot be empty." << endl;
+        break;
+    case EXISTS:
+        cout << "Notice: Record already exists for this date." << endl;
+        break;
+    case NOT_FOUND:
+        cout << "Error: No matching record found." << endl;
+        break;
+    default:
+        cout << "Unexpected error. Code: " << status << endl;
+    }
+}
+
 void handleIncome(IncomeManagement &income)
 {
     int selection;
-    cout << "\n1. Add Income\n2. Update Incomes\n3. View Incomes \n4. Delete Income\nChoice: ";
-    cin >> selection;
-    if (selection == 1)
+    cout << "\n--- Income Management ---\n";
+    cout << "1. Add | 2. Update | 3. View | 4. Delete\nChoice: ";
+
+    // To check is a number
+    if (!(cin >> selection))
     {
-        double amount;
-        string source, date;
+        cin.clear();
+        cin.ignore(1000, '\n');
+        cout << "Invalid input. Please enter a number.\n";
+        return;
+    }
+
+    string source, date, newSource;
+    double amount;
+
+    switch (selection)
+    {
+    case 1: // Add
         cout << "Enter Amount: ";
         cin >> amount;
-        cout << "Enter Source: ";
-        cin >> source;
-        cout << "Enter Date: ";
+        cout << "Enter Source (Name): ";
+        cin >> ws; 
+        getline(cin, source);
+        cout << "Enter Date (YYYY-MM-DD): ";
         cin >> date;
-        int status = income.add(amount, source, date);
-        if (status == INVALID_AMOUNT)
-        {
-            cout << "Invalid Amount. Please enter an amount between 10 and 5000000." << endl;
-        }
-        else if (status == 0)
-        {
-            cout << "Failed to add income record." << endl;
-        }
-        else if (status == EXISTS)
-        {
-            cout << "Income source already exists or Empty. Please use a different source or update it." << endl;
-        }
-        else
-        {
-            cout << "Income record added successfully." << endl;
-        }
-    }
-    else if (selection == 2)
-    {
-        string oldSource, newSource, date;
-        double newAmount;
-        cout << "Enter the source to Update: ";
-        cin >> oldSource;
-        cout << "Enter Date: ";
+
+        printStatusMessage(income.add(amount, source, date), "Adding Income");
+        break;
+
+    case 2: // Update
+        cout << "Enter the old source to Update: ";
+        cin >> ws;
+        getline(cin, source);
+        cout << "Enter Date (YYYY-MM-DD): ";
         cin >> date;
         cout << "Enter New Amount: ";
-        cin >> newAmount;
-        cout << "Enter New Date: ";
-        cin >> newSource;
-        int status = income.update(oldSource, date, newAmount, newSource);
-        if (status == -1)
-        {
-            cout << "Invalid Amount. Please enter an amount between 10 and 5000000." << endl;
-        }
-        else if (status == NOT_FOUND)
-        {
-            cout << "Record not found." << endl;
-        }
-        else
-        {
-            cout << "Income record updated successfully." << endl;
-        }
-    }
-    else if (selection == 3)
+        cin >> amount;
+        cout << "Enter New Source: ";
+        cin >> ws;
+        getline(cin, newSource);
+
+        printStatusMessage(income.update(source, date, amount, newSource), "Updating Income");
+        break;
+
+    case 3: // View
     {
         vector<Finance *> incomes;
         income.view(incomes);
-        for (Finance *income : incomes)
-            cout << income->toString() << endl;
-    }
-    else if (selection == 4)
-    {
-        string oldSource, date;
-        cout << "Enter the source to Delete: ";
-        cin >> oldSource;
-        cout << "Enter the date of source: ";
-        int status = income.deleteRecord(oldSource, date);
-        if (status == NOT_FOUND)
+        if (incomes.empty())
         {
-            cout << "Record not found." << endl;
+            cout << "No income records found." << endl;
         }
         else
         {
-            cout << "Income record deleted successfully." << endl;
+            cout << "\n--- Income Records ---\n";
+            for (Finance *f : incomes)
+            {
+                cout << "Date: " << f->getDate()
+                     << " | Source: " << f->getType()
+                     << " | Amount: " << f->getAmount() << " EGP" << endl;
+            }
         }
+    }
+    break;
+
+    case 4: // Delete
+        cout << "Enter the source to Delete: ";
+        cin >> ws;
+        getline(cin, source);
+        cout << "Enter the date (YYYY-MM-DD): ";
+        cin >> date;
+
+        printStatusMessage(income.deleteRecord(source, date), "Deleting Income");
+        break;
+
+    default:
+        cout << "Invalid selection. Please choose from 1 to 4." << endl;
+        break;
     }
 }
 
@@ -108,129 +135,160 @@ void handleExpense(ExpenseManagement &expense, Budget &budget, Notification &not
 {
     int selection;
     cout << "\n--- Expense Management ---\n";
-    cout << "1. Add Expense\n2. Update Expense\n3. View Expenses\n4. Delete Expense\nChoice: ";
-    cin >> selection;
+    cout << "1. Add | 2. Update | 3. View | 4. Delete\nChoice: ";
 
-    if (selection == 1)
+    if (!(cin >> selection))
     {
-        double amount;
-        string cat, date;
+        cin.clear();
+        cin.ignore(1000, '\n');
+        cout << "Invalid input.\n";
+        return;
+    }
+
+    string cat, date, newCat;
+    double amount;
+
+    switch (selection)
+    {
+    case 1: // Add
         cout << "Enter Amount: ";
         cin >> amount;
-        cout << "Enter Category: ";
-        cin >> cat;
-        cout << "Enter Date: ";
+        cout << "Enter Category (Name): ";
+        cin >> ws;
+        getline(cin, cat);
+        cout << "Enter Date (YYYY-MM-DD): ";
         cin >> date;
 
-        double limit = budget.getLimitForCategory(cat);
-        if (limit <= 0)
         {
-            cout << "Notice: No budget limit set for this category yet." << endl;
-        }
+            int status = expense.add(amount, cat, date);
+            printStatusMessage(status, "Adding Expense");
 
-        int status = expense.add(amount, cat, date);
-        if (status == -1)
-        {
-            cout << "Error: Invalid Amount (Must be between 10 and 50,000)." << endl;
-            return;
-        }
-
-        cout << "Expense added successfully." << endl;
-
-        if (limit > 0)
-        {
-            double totalSpent = expense.getTotalSpentByCategory(cat);
-            int alertStatus = note.getBudgetAlertLevel(totalSpent, limit);
-
-            if (alertStatus == 2)
+            if (status == SUCCESS)
             {
-                cout << "\a!!! ALERT: Budget Exceeded for " << cat << " (" << totalSpent << "/" << limit << ") !!!" << endl;
-            }
-            else if (alertStatus == 1)
-            {
-                cout << "!!! WARNING: You have reached the warning threshold for " << cat << " !!!" << endl;
+                double limit = budget.getLimitForCategory(cat);
+                if (limit > 0)
+                {
+                    double totalSpent = expense.getTotalSpentByCategory(cat);
+                    int alertStatus = note.getBudgetAlertLevel(totalSpent, limit);
+
+                    if (alertStatus == 2)
+                        cout << "\a⚠️ !!! ALERT: Budget Exceeded for " << cat << " (" << totalSpent << "/" << limit << ") !!!" << endl;
+                    else if (alertStatus == 1)
+                        cout << "ℹ️ !!! WARNING: You are approaching the limit for " << cat << " !!!" << endl;
+                }
+                else
+                {
+                    cout << "Note: No budget limit set for " << cat << "." << endl;
+                }
             }
         }
-    }
-    else if (selection == 2)
+        break;
+
+    case 2: // Update
+        cout << "Old Category to Update: ";
+        cin >> ws;
+        getline(cin, cat);
+        cout << "Date of record: ";
+        cin >> date;
+        cout << "New Amount: ";
+        cin >> amount;
+        cout << "New Category Name: ";
+        cin >> ws;
+        getline(cin, newCat);
+        
+        printStatusMessage(expense.update(cat, date, amount, newCat), "Updating Expense");
+        break;
+
+    case 3: // View
     {
-        string oldCat, newCat, date;
-        double newAmount;
-        cout << "Enter the category to Update: ";
-        cin >> oldCat;
-        cout << "Enter Date of Transaction: ";
-        cin >> date;
-        cout << "Enter New Amount: ";
-        cin >> newAmount;
-        cout << "Enter New Category: ";
-        cin >> newCat;
-        int status = expense.update(oldCat, date, newAmount, newCat);
-        if (status == 0)
+        vector<Finance *> expenses;
+        expense.view(expenses);
+        if (expenses.empty())
         {
-            cout << "Category not found." << endl;
-        }
-        else if (status == -1)
-        {
-            cout << "Invalid Amount. Please enter an amount between 10 and 100000." << endl;
+            cout << "No expenses found." << endl;
         }
         else
         {
-            cout << "Expense Category (" << oldCat << ") updated successfully to (" << newCat << ")." << endl;
+            cout << "\n--- Expense Records ---\n";
+            for (Finance *e : expenses)
+                cout << e->getDate() << " | " << e->getType() << " | " << e->getAmount() << " EGP" << endl;
         }
     }
-    else if (selection == 3)
-    {
-        // vector<string> r;
-        // expense.view(r);
-        // for (auto s : r)
-        //     cout << s << endl;
-    }
-    else if (selection == 4)
-    {
-        string cat, date;
-        cout << "Enter the category to Delete: ";
-        cin >> cat;
-        cout << "Enter the date of Transaction: ";
+    break;
+
+    case 4: // Delete
+        cout << "Category to Delete: ";
+        cin >> ws;
+        getline(cin, cat);
+        cout << "Date of record: ";
         cin >> date;
-        int status = expense.deleteRecord(cat, date);
-        if (status == 0)
-        {
-            cout << "Category not found." << endl;
-        }
-        else
-        {
-            cout << "Expense Category (" << cat << ") deleted successfully." << endl;
-        }
+        
+        printStatusMessage(expense.deleteRecord(cat, date), "Deleting Expense");
+        break;
+
+    default:
+        cout << "Invalid selection." << endl;
+        break;
     }
 }
 
 void handleBudget(Budget &bud)
 {
     int selection;
-    cout << "\n1. Set Budget\n2. View Budgets\nChoice: ";
-    cin >> selection;
-    if (selection == 1)
+    cout << "\n--- Budget Management ---\n";
+    cout << "1. Set/Update Budget\n2. View All Budgets\nChoice: ";
+
+    // فحص مدخلات القائمة
+    if (!(cin >> selection))
     {
-        string cat;
-        double limit;
-        cout << "Enter Category: ";
-        cin >> cat;
-        cout << "Enter Limit: ";
-        cin >> limit;
-        bud.setBudget(cat, limit);
-        cout << "Budget Processed Successfully." << endl;
+        cin.clear();
+        cin.ignore(1000, '\n');
+        cout << "Invalid input. Please enter a number.\n";
+        return;
     }
 
-    if (selection == 2)
+    string cat;
+    double limit;
+
+    switch (selection)
+    {
+    case 1: // Set Budget
+        cout << "Enter Category Name: ";
+        cin >> ws; // لتنظيف الـ Buffer قبل getline
+        getline(cin, cat);
+        cout << "Enter Monthly Limit: ";
+        
+        if (!(cin >> limit) || limit < 0) {
+            cout << "❌ Invalid limit. Please enter a positive number.\n";
+            cin.clear();
+            cin.ignore(1000, '\n');
+        } else {
+            bud.setBudget(cat, limit);
+            cout << "Budget for (" << cat << ") has been set to " << limit << " EGP successfully." << endl;
+        }
+        break;
+
+    case 2: // View Budgets
     {
         vector<string> records;
         bud.viewBudgets(records);
-        for (string record : records)
-            cout << record << endl;
-        return;
+        
+        if (records.empty()) {
+            cout << "No budgets have been set yet." << endl;
+        } else {
+            cout << "\n--- Current Budgets ---\n";
+            for (const string &record : records) {
+                cout << "• " << record << endl;
+            }
+        }
+    }
+    break;
+
+    default:
+        cout << "Invalid selection. Please choose 1 or 2." << endl;
+        break;
     }
 }
-
 // void generateReport(Income &inc, Expense &exp)
 // {
 //     double totalI = inc.getTotalIncome();
@@ -251,7 +309,7 @@ int main()
     Budget budget;
     Notification note;
 
-    int choice;
+    int choice = 0;
     while (choice != 5)
     {
         cout << "\n1. Income | 2. Expense | 3. Budget | 4. Report | 5. Exit\nSelection: ";
@@ -267,7 +325,7 @@ int main()
         }
         else if (choice == 3)
         {
-            handleBudget(budget);
+            // handleBudget(budget);
         }
         else if (choice == 4)
         {

@@ -15,7 +15,10 @@ protected:
     bool isValidDate(string date)
     {
         regex pattern(R"(\d{4}-\d{2}-\d{2})");
-        return regex_match(date, pattern);
+        if(regex_match(date, pattern)){
+            return SUCCESS;
+        }
+        return INVALID_DATE;
     }
 
     int status;
@@ -43,7 +46,7 @@ public:
             return status;
         return SUCCESS;
     }
-    ~Finance() {}
+    virtual ~Finance() {}
 
     // ===== Amount =====
     int setAmount(double amount)
@@ -56,10 +59,7 @@ public:
         return SUCCESS;
     }
 
-    double getAmount()
-    {
-        return amount;
-    }
+    double getAmount() { return amount; }
     // ===== Type =====
     int setType(string type)
     {
@@ -70,10 +70,7 @@ public:
         return SUCCESS;
     }
 
-    string getType()
-    {
-        return type;
-    }
+    string getType() { return type; }
 
     // ===== Date =====
     int setDate(string date)
@@ -85,14 +82,7 @@ public:
         return SUCCESS;
     }
 
-    string getDate()
-    {
-        return date;
-    }
-
-    virtual string toString(){
-        cout << amount << "\t" << type << "\t" << date;
-    }
+    string getDate() { return date; }
 };
 
 #endif

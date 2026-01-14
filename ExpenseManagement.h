@@ -4,15 +4,18 @@
 class ExpenseManagement : public Management
 {
 public:
-    ExpenseManagement() : Management("Expense.txt") {}
+    ExpenseManagement() : Management("Expense.txt")
+    {
+        loadRecords();
+    }
 
 protected:
     Finance *createFinance(double amount, const string &type, const string &date)
     {
-        Expense *expense = new Expense();
-        expense->create(amount, type, date);
+        Expense *expense = new Expense(amount, type, date);
         return expense;
     }
+
 public:
     double getTotalSpentByCategory(string category)
     {
@@ -26,6 +29,16 @@ public:
             }
         }
 
+        return total;
+    }
+
+    double getTotalExpenses()
+    {
+        double total = 0;
+        for (Finance *record : records)
+        {
+            total += record->getAmount();
+        }
         return total;
     }
 };

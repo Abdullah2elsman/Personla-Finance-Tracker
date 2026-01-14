@@ -1,3 +1,6 @@
+#ifndef BUDGET_H
+#define BUDGET_H
+
 #include "FileHandler.h"
 
 class Budget
@@ -78,12 +81,12 @@ public:
         return 1;
     }
 
-    int getLimitForCategory(string category)
+    double getLimitForCategory(string category)
     {
         int index = searchOnCategory(category);
         if (index == -1)
         {
-            return 0; // Category not found
+            return 0.0; // Category not found
         }
         string record = records[index];
         int firstComma = record.find(',');
@@ -91,3 +94,5 @@ public:
         return limit;
     }
 };
+
+#endif

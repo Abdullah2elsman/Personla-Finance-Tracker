@@ -5,27 +5,14 @@
 class Expense : public Finance
 {
 public:
-    Expense() {}
+    Expense() : Finance() {}
 
     Expense(double amount, string category, string date)
     {
-        status = create(amount, category, date);
+        create(amount, category, date);
     }
 
-    string getCategory()
-    {
-        return type;
-    }
-
-    double getAmount()
-    {
-        return amount;
-    }
-
-    string getDate()
-    {
-        return date;
-    }
+    string getCategory() { return type; }
 };
 
 #endif

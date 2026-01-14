@@ -4,6 +4,7 @@
 #include "FileHandler.h"
 #include <string>
 #include <vector>
+#include <sstream>
 #include "Status.h"
 #include "Finance.h"
 
@@ -21,17 +22,21 @@ protected:
         if (status != SUCCESS)
             return status;
 
-        for (string line : lines)
+        for (string &line : lines)
         {
-            Finance *obj;
-            stringstream ss(line);
-            string amountStr, type, date;
-            getline(ss, amountStr, ',');
-            getline(ss, type, ',');
-            getline(ss, date);
-            double amount = stod(amountStr);
-            obj = createFinance(amount, type, date);
-            records.push_back(obj);
+            if (!line.empty())
+            {
+                stringstream ss(line);
+                string amountStr, type, date;
+
+                getline(ss, amountStr, ',');
+                getline(ss, type, ',');
+                getline(ss, date);
+
+                double amount = stod(amountStr);
+                Finance *obj = createFinance(amount, type, date);
+                records.push_back(obj);
+            }
         }
         return SUCCESS;
     }
@@ -65,10 +70,9 @@ protected:
         {
             file->createFile();
         }
-        loadRecords();
     }
 
-    ~Management()
+    virtual ~Management()
     {
         for (Finance *f : records)
         {
@@ -76,6 +80,7 @@ protected:
         }
         delete file;
     }
+
 public:
     virtual int add(double amount, string type, string date)
     {
@@ -85,14 +90,14 @@ public:
         }
 
         Finance *finance = createFinance(amount, type, date);
-        int status = finance->create(amount, type, date);
-        if (status != SUCCESS)
+        if (finance->getAmount() == 0 && finance->getType().empty())
         {
             delete finance;
-            return status;
+            return INVALID_AMOUNT;
         }
         string record = to_string(amount) + "," + type + "," + date;
         records.push_back(finance);
+        // ********************
         return file->writeToFile(record, 1);
     }
 
@@ -104,12 +109,11 @@ public:
             return NOT_FOUND;
         }
 
-        Finance *finance = records[index];
-        int status = finance->create(newAmount, oldType, date);
-        if (status != SUCCESS)
-        {
-            return status;
-        }
+        Finance *newFinance = createFinance(newAmount, newType, date);
+
+        delete records[index];
+        records[index] = newFinance;
+
         return saveAll();
     }
 
@@ -122,10 +126,11 @@ public:
         }
         delete records[index];
         records.erase(records.begin() + index);
+
         return saveAll();
     }
 
-    virtual int view(vector<Finance *> records)
+    virtual int view(vector<Finance *> &records)
     {
         records = this->records;
         return SUCCESS;

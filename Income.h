@@ -5,32 +5,14 @@
 class Income : public Finance
 {
 public:
-    Income() {}
+    Income() : Finance() {}
 
     Income(double amount, string source, string date)
     {
         create(amount, source, date);
     }
 
-    string getSource()
-    {
-        return type;
-    }
-
-    double getAmount()
-    {
-        return amount;
-    }
-
-    string getDate()
-    {
-        return date;
-    }
-
-    string test()
-    {
-        return "test";
-    }
+    string getSource() { return type; }
 };
 
 #endif

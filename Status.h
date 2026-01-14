@@ -4,13 +4,13 @@
 enum Status
 {
     SUCCESS = 1,
-    INVALID_AMOUNT,
-    INVALID_TYPE,
-    INVALID_DATE,
-    EXISTS,
-    NOT_FOUND,
-    FILE_ERROR,
-    FILE_OPEN_ERROR
+    INVALID_AMOUNT = -1,
+    INVALID_TYPE = -2,
+    INVALID_DATE = -3,
+    EXISTS = -4,
+    NOT_FOUND = -5,
+    FILE_ERROR = -6,
+    FILE_OPEN_ERROR = -7
 };
 
 #endif
