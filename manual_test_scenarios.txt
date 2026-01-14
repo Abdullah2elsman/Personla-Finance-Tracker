@@ -1,0 +1,206 @@
+===============================================
+MANUAL TEST SCENARIOS FOR MAIN APPLICATION
+===============================================
+
+Test Scenario 1: Add Income
+----------------------------
+Steps:
+1. Run ./main
+2. Select: 1 (Income)
+3. Select: 1 (Add Income)
+4. Enter Amount: 5000
+5. Enter Source: Salary
+6. Enter Date: 2025-01-15
+
+Expected: "Income record added successfully."
+
+Test Scenario 2: View Income
+----------------------------
+Steps:
+1. Select: 1 (Income)
+2. Select: 3 (View Incomes)
+
+Expected: Display "5000    Salary  2025-01-15"
+
+Test Scenario 3: Add Duplicate Income (Should Fail)
+---------------------------------------------------
+Steps:
+1. Select: 1 (Income)
+2. Select: 1 (Add Income)
+3. Enter Amount: 5000
+4. Enter Source: Salary
+5. Enter Date: 2025-01-15
+
+Expected: "Income source already exists or Empty. Please use a different source or update it."
+
+Test Scenario 4: Add Invalid Amount (Should Fail)
+-------------------------------------------------
+Steps:
+1. Select: 1 (Income)
+2. Select: 1 (Add Income)
+3. Enter Amount: 5
+4. Enter Source: Bonus
+5. Enter Date: 2025-01-15
+
+Expected: "Invalid Amount. Please enter an amount between 10 and 5000000."
+
+Test Scenario 5: Update Income
+------------------------------
+Steps:
+1. Select: 1 (Income)
+2. Select: 2 (Update Incomes)
+3. Enter source to Update: Salary
+4. Enter Date: 2025-01-15
+5. Enter New Amount: 5500
+6. Enter New Date: Salary
+
+Expected: "Income record updated successfully."
+
+Test Scenario 6: Delete Income
+------------------------------
+Steps:
+1. Select: 1 (Income)
+2. Select: 4 (Delete Income)
+3. Enter source to Delete: Salary
+4. Enter date of source: 2025-01-15
+
+Expected: "Income record deleted successfully."
+
+Test Scenario 7: Set Budget
+---------------------------
+Steps:
+1. Select: 3 (Budget)
+2. Select: 1 (Set Budget)
+3. Enter Category: Food
+4. Enter Limit: 2000
+
+Expected: "Budget Processed Successfully."
+
+Test Scenario 8: View Budgets
+-----------------------------
+Steps:
+1. Select: 3 (Budget)
+2. Select: 2 (View Budgets)
+
+Expected: Display "Food,2000.00"
+
+Test Scenario 9: Add Expense (No Budget Set)
+--------------------------------------------
+Steps:
+1. Select: 2 (Expense)
+2. Select: 1 (Add Expense)
+3. Enter Amount: 500
+4. Enter Category: Transport
+5. Enter Date: 2025-01-15
+
+Expected: 
+- "Notice: No budget limit set for this category yet."
+- "Expense added successfully."
+
+Test Scenario 10: Add Expense (With Budget - Safe)
+--------------------------------------------------
+Steps:
+1. First set budget: Category=Food, Limit=2000
+2. Select: 2 (Expense)
+3. Select: 1 (Add Expense)
+4. Enter Amount: 500
+5. Enter Category: Food
+6. Enter Date: 2025-01-15
+
+Expected: "Expense added successfully." (No warning)
+
+Test Scenario 11: Add Expense (Budget Warning)
+----------------------------------------------
+Steps:
+1. With Food budget=2000 and already spent 500
+2. Select: 2 (Expense)
+3. Select: 1 (Add Expense)
+4. Enter Amount: 1200
+5. Enter Category: Food
+6. Enter Date: 2025-01-16
+
+Expected: 
+- "Expense added successfully."
+- "!!! WARNING: You have reached the warning threshold for Food !!!"
+
+Test Scenario 12: Add Expense (Budget Exceeded)
+-----------------------------------------------
+Steps:
+1. With Food budget=2000 and already spent 1700
+2. Select: 2 (Expense)
+3. Select: 1 (Add Expense)
+4. Enter Amount: 500
+5. Enter Category: Food
+6. Enter Date: 2025-01-17
+
+Expected:
+- "Expense added successfully."
+- "!!! ALERT: Budget Exceeded for Food (2200/2000) !!!"
+
+Test Scenario 13: Update Expense
+--------------------------------
+Steps:
+1. Select: 2 (Expense)
+2. Select: 2 (Update Expense)
+3. Enter category to Update: Food
+4. Enter Date: 2025-01-15
+5. Enter New Amount: 600
+6. Enter New Category: Groceries
+
+Expected: "Expense Category (Food) updated successfully to (Groceries)."
+
+Test Scenario 14: Delete Expense
+--------------------------------
+Steps:
+1. Select: 2 (Expense)
+2. Select: 4 (Delete Expense)
+3. Enter category to Delete: Groceries
+4. Enter date: 2025-01-15
+
+Expected: "Expense Category (Groceries) deleted successfully."
+
+Test Scenario 15: Exit Application
+----------------------------------
+Steps:
+1. Select: 5 (Exit)
+
+Expected: Application exits cleanly
+
+===============================================
+EDGE CASES TO TEST
+===============================================
+
+1. Invalid Date Formats:
+   - Try: 2025/01/15 (should fail)
+   - Try: 15-01-2025 (should fail)
+   - Try: 2025-13-01 (invalid month, should fail)
+   - Try: 2025-02-30 (invalid day, should fail)
+
+2. Boundary Amounts:
+   - Try: 9.99 (should fail - below minimum)
+   - Try: 10 (should succeed - minimum)
+   - Try: 100000 (should succeed - maximum)
+   - Try: 100000.01 (should fail - above maximum)
+
+3. Empty/Invalid Inputs:
+   - Try empty source/category (should fail)
+   - Try special characters in source/category
+
+4. Non-existent Records:
+   - Try to update non-existent income
+   - Try to delete non-existent expense
+   - Try to get budget for non-existent category
+
+===============================================
+DATA PERSISTENCE TEST
+===============================================
+
+1. Add some income, expenses, and budgets
+2. Exit the application (select 5)
+3. Run ./main again
+4. View incomes, expenses, and budgets
+5. Verify all data is still there
+
+Expected: All previously added data should be loaded correctly
+
+===============================================
