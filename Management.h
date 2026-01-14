@@ -82,10 +82,11 @@ public:
         }
 
         Finance *finance = createFinance(amount, type, date);
-        if (finance->getAmount() == 0 && finance->getType().empty())
+        int status = finance->create(amount, type, date);
+        if (status != SUCCESS)
         {
             delete finance;
-            return INVALID_AMOUNT;
+            return status;
         }
         string record = to_string(amount) + "," + type + "," + date;
         records.push_back(finance);
@@ -147,6 +148,8 @@ private:
     }
     int saveAll()
     {
+        if (fileState >= SUCCESS)
+            ;
         if (fileState == ADDED)
         {
             Finance *lastRecord = records.back();
