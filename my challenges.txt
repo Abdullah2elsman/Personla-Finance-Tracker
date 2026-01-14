@@ -1,3 +1,9 @@
 1- create abstract class contain normal class in another abstract class because in abstract class i don't know the type the date type i deal with it
+
 2- make the same implementation with different name
+
 3- I forget the status so i can't remember number 1 or 0 or -1 what that mean?? => So i searched and arrived to enum class
+
+4- At the end i found the budget can not inherit from Finance so i was had to but date to budget and add update and delete function to it to be suitable on the Management class
+
+5- I try to reduce the repeated code but i found difference in control the code some time i think the code get out of my control

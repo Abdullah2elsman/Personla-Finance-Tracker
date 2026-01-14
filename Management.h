@@ -7,6 +7,7 @@
 #include <sstream>
 #include "Status.h"
 #include "Finance.h"
+#include <iomanip>
 
 using namespace std;
 class Management
@@ -15,6 +16,7 @@ protected:
     FileHandler *file;
     vector<Finance *> records;
     virtual Finance *createFinance(double amount, const string &type, const string &date) = 0;
+    bool fileState;
     int loadRecords()
     {
         vector<string> lines;
@@ -40,19 +42,8 @@ protected:
         }
         return SUCCESS;
     }
-    int saveAll()
-    {
-        file->createFile(); // To delete the content of file
-        for (Finance *finance : records)
-        {
-            string record = to_string(finance->getAmount()) + "," +
-                            finance->getType() + "," +
-                            finance->getDate();
-            file->writeToFile(record, 1);
-        }
-        return SUCCESS;
-    }
-    int searchOnTypeWithDate(string type, string date)
+
+    virtual int searchOnTypeWithDate(string type, string date)
     {
         for (int i = 0; i < records.size(); i++)
         {
@@ -70,6 +61,7 @@ protected:
         {
             file->createFile();
         }
+        fileState = NULL;
     }
 
     virtual ~Management()
@@ -97,8 +89,8 @@ public:
         }
         string record = to_string(amount) + "," + type + "," + date;
         records.push_back(finance);
-        // ********************
-        return file->writeToFile(record, 1);
+        fileState = ADDED;
+        return saveAll();
     }
 
     virtual int update(string oldType, string date, double newAmount, string newType)
@@ -109,11 +101,18 @@ public:
             return NOT_FOUND;
         }
 
-        Finance *newFinance = createFinance(newAmount, newType, date);
+        int s1 = records[index]->setAmount(newAmount);
+        int s2 = records[index]->setType(newType);
+        int s3 = records[index]->setDate(date);
 
-        delete records[index];
-        records[index] = newFinance;
+        if (s1 != SUCCESS)
+            return s1;
+        if (s2 != SUCCESS)
+            return s2;
+        if (s3 != SUCCESS)
+            return s3;
 
+        fileState = UPDATED;
         return saveAll();
     }
 
@@ -127,12 +126,42 @@ public:
         delete records[index];
         records.erase(records.begin() + index);
 
+        fileState = DELETED;
         return saveAll();
     }
 
     virtual int view(vector<Finance *> &records)
     {
         records = this->records;
+        return SUCCESS;
+    }
+
+private:
+    string formatFinanceRecord(Finance *finance)
+    {
+        stringstream ss;
+        ss << fixed << setprecision(2) << finance->getAmount() << ","
+           << finance->getType() << ","
+           << finance->getDate();
+        return ss.str();
+    }
+    int saveAll()
+    {
+        if (fileState == ADDED)
+        {
+            Finance *lastRecord = records.back();
+
+            file->writeToFile(formatFinanceRecord(lastRecord), 1); // Append
+        }
+        else
+        {
+            file->createFile();
+            for (Finance *record : records)
+            {
+                file->writeToFile(formatFinanceRecord(record), 1); // Append
+            }
+        }
+        fileState = SUCCESS;
         return SUCCESS;
     }
 };
